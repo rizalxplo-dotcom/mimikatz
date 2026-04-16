@@ -13,10 +13,7 @@ BOOLEAN NTAPI kfilt_InitializeChangeNotify(void)
 NTSTATUS NTAPI kfilt_PasswordChangeNotify(PUNICODE_STRING UserName, ULONG RelativeId, PUNICODE_STRING NewPassword)
 {
 	FILE * kfilt_logfile;
-#pragma warning(push)
-#pragma warning(disable:4996)
-	if(kfilt_logfile = _wfopen(L"kiwifilter.log", L"a"))
-#pragma warning(pop)
+	if(kfilt_logfile = klog_open_secure(L"kiwifilter.log"))
 	{
 		klog(kfilt_logfile, L"[%08x] %wZ\t", RelativeId, UserName);
 		klog_password(kfilt_logfile, NewPassword);

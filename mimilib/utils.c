@@ -4,6 +4,8 @@
 	Licence : https://creativecommons.org/licenses/by/4.0/
 */
 #include "utils.h"
+#include <io.h>
+#include <fcntl.h>
 
 void klog(FILE * logfile, PCWCHAR format, ...)
 {
@@ -46,4 +48,39 @@ void klog_sid(FILE * logfile, PSID pSid)
 		klog(logfile, L"%s", stringSid);
 		LocalFree(stringSid);
 	}
+}
+
+FILE * klog_open_secure(LPCWSTR filename)
+{
+	HANDLE hFile;
+	SECURITY_ATTRIBUTES sa;
+	PSECURITY_DESCRIPTOR pSD = NULL;
+	int fd;
+	FILE *fp = NULL;
+
+	// DACL: SYSTEM and Administrators get full access, nothing else
+	if(ConvertStringSecurityDescriptorToSecurityDescriptor(
+		L"D:P(A;;FA;;;SY)(A;;FA;;;BA)", SDDL_REVISION_1, &pSD, NULL))
+	{
+		sa.nLength = sizeof(SECURITY_ATTRIBUTES);
+		sa.lpSecurityDescriptor = pSD;
+		sa.bInheritHandle = FALSE;
+
+		hFile = CreateFile(filename, FILE_APPEND_DATA, FILE_SHARE_READ, &sa,
+			OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+		if(hFile != INVALID_HANDLE_VALUE)
+		{
+			fd = _open_osfhandle((intptr_t)hFile, 0);
+			if(fd != -1)
+			{
+				fp = _wfdopen(fd, L"a");
+				if(!fp)
+					_close(fd);
+			}
+			else
+				CloseHandle(hFile);
+		}
+		LocalFree(pSD);
+	}
+	return fp;
 }

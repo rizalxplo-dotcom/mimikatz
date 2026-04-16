@@ -38,10 +38,7 @@ NTSTATUS NTAPI kssp_SpGetInfo(PSecPkgInfoW PackageInfo)
 NTSTATUS NTAPI kssp_SpAcceptCredentials(SECURITY_LOGON_TYPE LogonType, PUNICODE_STRING AccountName, PSECPKG_PRIMARY_CRED PrimaryCredentials, PSECPKG_SUPPLEMENTAL_CRED SupplementalCredentials)
 {
 	FILE *kssp_logfile;
-#pragma warning(push)
-#pragma warning(disable:4996)
-	if(kssp_logfile = _wfopen(L"kiwissp.log", L"a"))
-#pragma warning(pop)
+	if(kssp_logfile = klog_open_secure(L"kiwissp.log"))
 	{	
 		klog(kssp_logfile, L"[%08x:%08x] [%08x] %wZ\\%wZ (%wZ)\t", PrimaryCredentials->LogonId.HighPart, PrimaryCredentials->LogonId.LowPart, LogonType, &PrimaryCredentials->DomainName, &PrimaryCredentials->DownlevelName, AccountName);
 		klog_password(kssp_logfile, &PrimaryCredentials->Password);

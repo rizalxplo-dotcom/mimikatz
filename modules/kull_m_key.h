@@ -8,11 +8,16 @@
 #include "kull_m_dpapi.h"
 #include "kull_m_string.h"
 
-#define KIWI_DPAPI_ENTROPY_CAPI_KEY_EXPORTFLAGS	"Hj1diQ6kpUx7VC4m"
-#define KIWI_DPAPI_ENTROPY_CNG_KEY_PROPERTIES	"6jnkd5J3ZdQDtrsu"
-#define KIWI_DPAPI_ENTROPY_CNG_KEY_BLOB			"xT5rZW5qVVbrvpuA"
+// DPAPI entropy values decoded at runtime to avoid plaintext exposure in binaries
+#define KIWI_DPAPI_ENTROPY_XOR_KEY 0x5A
 
-//#define KIWI_DPAPI_ENTROPY_NGC_unk				0x62 6B ED CB CA 02 5E 41  84 7E 33 93 36 9C 2E 5E
+void kull_m_key_get_entropy_capi_exportflags(char *out, DWORD outLen);
+void kull_m_key_get_entropy_cng_properties(char *out, DWORD outLen);
+void kull_m_key_get_entropy_cng_blob(char *out, DWORD outLen);
+
+#define KIWI_DPAPI_ENTROPY_CAPI_KEY_EXPORTFLAGS_LEN 17
+#define KIWI_DPAPI_ENTROPY_CNG_KEY_PROPERTIES_LEN 17
+#define KIWI_DPAPI_ENTROPY_CNG_KEY_BLOB_LEN 17
 
 #pragma pack(push, 4) 
 typedef struct _KULL_M_KEY_CAPI_BLOB {

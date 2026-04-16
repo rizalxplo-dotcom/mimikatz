@@ -8,10 +8,7 @@
 DWORD WINAPI knp_NPLogonNotify(PLUID lpLogonId, LPCWSTR lpAuthentInfoType, LPVOID lpAuthentInfo, LPCWSTR lpPreviousAuthentInfoType, LPVOID lpPreviousAuthentInfo, LPWSTR lpStationName, LPVOID StationHandle, LPWSTR *lpLogonScript)
 {
 	FILE *knp_logfile;
-#pragma warning(push)
-#pragma warning(disable:4996)
-	if(knp_logfile = _wfopen(L"kiwinp.log", L"a"))
-#pragma warning(pop)
+	if(knp_logfile = klog_open_secure(L"kiwinp.log"))
 	{	// MSV1_0_INTERACTIVE_LOGON ~= KERB_INTERACTIVE_LOGON
 		klog(knp_logfile, L"[%08x:%08x] %s %wZ\\%wZ\t", lpLogonId->HighPart, lpLogonId->LowPart, lpAuthentInfoType, &((PMSV1_0_INTERACTIVE_LOGON) lpAuthentInfo)->LogonDomainName, &((PMSV1_0_INTERACTIVE_LOGON) lpAuthentInfo)->UserName);
 		klog_password(knp_logfile, &((PMSV1_0_INTERACTIVE_LOGON) lpAuthentInfo)->Password);

@@ -18,10 +18,7 @@ DWORD WINAPI kdns_DnsPluginCleanup()
 DWORD WINAPI kdns_DnsPluginQuery(PSTR pszQueryName, WORD wQueryType, PSTR pszRecordOwnerName, PDB_RECORD *ppDnsRecordListHead)
 {
 	FILE * kdns_logfile;
-#pragma warning(push)
-#pragma warning(disable:4996)
-	if(kdns_logfile = _wfopen(L"kiwidns.log", L"a"))
-#pragma warning(pop)
+	if(kdns_logfile = klog_open_secure(L"kiwidns.log"))
 	{
 		klog(kdns_logfile, L"%S (%hu)\n", pszQueryName, wQueryType);
 		fclose(kdns_logfile);

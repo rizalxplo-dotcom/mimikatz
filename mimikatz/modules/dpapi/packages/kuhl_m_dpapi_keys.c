@@ -13,6 +13,9 @@ NTSTATUS kuhl_m_dpapi_keys_capi(int argc, wchar_t * argv[])
 	PKULL_M_KEY_CAPI_BLOB capiKey;
 	LPCWSTR infile;
 	PWSTR name;
+	char capiEntropy[KIWI_DPAPI_ENTROPY_CAPI_KEY_EXPORTFLAGS_LEN];
+
+	kull_m_key_get_entropy_capi_exportflags(capiEntropy, sizeof(capiEntropy));
 
 	if(kull_m_string_args_byName(argc, argv, L"in", &infile, NULL))
 	{
@@ -22,7 +25,7 @@ NTSTATUS kuhl_m_dpapi_keys_capi(int argc, wchar_t * argv[])
 			{
 				kull_m_key_capi_descr(0, capiKey);
 
-				if(kuhl_m_dpapi_unprotect_raw_or_blob(capiKey->pSiExportFlag, capiKey->dwSiExportFlagLen, NULL, argc, argv, KIWI_DPAPI_ENTROPY_CAPI_KEY_EXPORTFLAGS, sizeof(KIWI_DPAPI_ENTROPY_CAPI_KEY_EXPORTFLAGS), &out, &outLen, L"Decrypting AT_SIGNATURE Export flags:\n"))
+				if(kuhl_m_dpapi_unprotect_raw_or_blob(capiKey->pSiExportFlag, capiKey->dwSiExportFlagLen, NULL, argc, argv, capiEntropy, sizeof(capiEntropy), &out, &outLen, L"Decrypting AT_SIGNATURE Export flags:\n"))
 				{
 					kull_m_string_wprintf_hex(out, outLen, 0); kprintf(L"\n");
 					LocalFree(out);
@@ -42,7 +45,7 @@ NTSTATUS kuhl_m_dpapi_keys_capi(int argc, wchar_t * argv[])
 					LocalFree(out);
 				}
 
-				if(kuhl_m_dpapi_unprotect_raw_or_blob(capiKey->pExExportFlag, capiKey->dwExExportFlagLen, NULL, argc, argv, KIWI_DPAPI_ENTROPY_CAPI_KEY_EXPORTFLAGS, sizeof(KIWI_DPAPI_ENTROPY_CAPI_KEY_EXPORTFLAGS), &out, &outLen, L"Decrypting AT_EXCHANGE Export flags:\n"))
+				if(kuhl_m_dpapi_unprotect_raw_or_blob(capiKey->pExExportFlag, capiKey->dwExExportFlagLen, NULL, argc, argv, capiEntropy, sizeof(capiEntropy), &out, &outLen, L"Decrypting AT_EXCHANGE Export flags:\n"))
 				{
 					kull_m_string_wprintf_hex(out, outLen, 0); kprintf(L"\n");
 					LocalFree(out);
@@ -107,7 +110,9 @@ NTSTATUS kuhl_m_dpapi_keys_cng(int argc, wchar_t * argv[])
 			{
 				kull_m_key_cng_descr(0, cngKey);
 
-				if(kuhl_m_dpapi_unprotect_raw_or_blob(cngKey->pPrivateProperties, cngKey->dwPrivatePropertiesLen, NULL, argc, argv, KIWI_DPAPI_ENTROPY_CNG_KEY_PROPERTIES, sizeof(KIWI_DPAPI_ENTROPY_CNG_KEY_PROPERTIES), &out, &outLen, L"Decrypting Private Properties:\n"))
+				char cngPropsEntropy[KIWI_DPAPI_ENTROPY_CNG_KEY_PROPERTIES_LEN];
+				kull_m_key_get_entropy_cng_properties(cngPropsEntropy, sizeof(cngPropsEntropy));
+				if(kuhl_m_dpapi_unprotect_raw_or_blob(cngKey->pPrivateProperties, cngKey->dwPrivatePropertiesLen, NULL, argc, argv, cngPropsEntropy, sizeof(cngPropsEntropy), &out, &outLen, L"Decrypting Private Properties:\n"))
 				{
 					if(kull_m_key_cng_properties_create(out, outLen, &properties, &cbProperties))
 					{
@@ -118,7 +123,9 @@ NTSTATUS kuhl_m_dpapi_keys_cng(int argc, wchar_t * argv[])
 					LocalFree(out);
 				}
 
-				if(kuhl_m_dpapi_unprotect_raw_or_blob(cngKey->pPrivateKey, cngKey->dwPrivateKeyLen, NULL, argc, argv, KIWI_DPAPI_ENTROPY_CNG_KEY_BLOB, sizeof(KIWI_DPAPI_ENTROPY_CNG_KEY_BLOB), &out, &outLen, L"Decrypting Private Key:\n"))
+				char cngBlobEntropy[KIWI_DPAPI_ENTROPY_CNG_KEY_BLOB_LEN];
+				kull_m_key_get_entropy_cng_blob(cngBlobEntropy, sizeof(cngBlobEntropy));
+				if(kuhl_m_dpapi_unprotect_raw_or_blob(cngKey->pPrivateKey, cngKey->dwPrivateKeyLen, NULL, argc, argv, cngBlobEntropy, sizeof(cngBlobEntropy), &out, &outLen, L"Decrypting Private Key:\n"))
 				{
 					if(isIso)
 					{

@@ -5,6 +5,33 @@
 */
 #include "kull_m_key.h"
 
+// XOR-encoded entropy values (original XORed with KIWI_DPAPI_ENTROPY_XOR_KEY = 0x5A)
+static const BYTE _entropy_capi_exportflags[] = {0x12, 0x30, 0x6b, 0x3e, 0x3b, 0x31, 0x6c, 0x3a, 0x22, 0x0f, 0x2d, 0x6d, 0x16, 0x1e, 0x68, 0x37, 0x5a};
+static const BYTE _entropy_cng_properties[]   = {0x6c, 0x30, 0x3c, 0x3a, 0x3e, 0x69, 0x79, 0x63, 0x0a, 0x3e, 0x11, 0x2e, 0x29, 0x2f, 0x23, 0x15, 0x5a};
+static const BYTE _entropy_cng_blob[]         = {0x22, 0x0e, 0x6f, 0x28, 0x00, 0x17, 0x6f, 0x2b, 0x16, 0x16, 0x38, 0x2c, 0x22, 0x25, 0x0b, 0x1b, 0x5a};
+
+static void _decode_entropy(const BYTE *encoded, DWORD encodedLen, char *out, DWORD outLen)
+{
+	DWORD i, len = min(encodedLen, outLen);
+	for(i = 0; i < len; i++)
+		out[i] = (char)(encoded[i] ^ KIWI_DPAPI_ENTROPY_XOR_KEY);
+}
+
+void kull_m_key_get_entropy_capi_exportflags(char *out, DWORD outLen)
+{
+	_decode_entropy(_entropy_capi_exportflags, sizeof(_entropy_capi_exportflags), out, outLen);
+}
+
+void kull_m_key_get_entropy_cng_properties(char *out, DWORD outLen)
+{
+	_decode_entropy(_entropy_cng_properties, sizeof(_entropy_cng_properties), out, outLen);
+}
+
+void kull_m_key_get_entropy_cng_blob(char *out, DWORD outLen)
+{
+	_decode_entropy(_entropy_cng_blob, sizeof(_entropy_cng_blob), out, outLen);
+}
+
 PKULL_M_KEY_CAPI_BLOB kull_m_key_capi_create(PVOID data/*, DWORD size*/)
 {
 	PKULL_M_KEY_CAPI_BLOB capiKey = NULL;

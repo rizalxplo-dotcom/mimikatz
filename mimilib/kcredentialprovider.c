@@ -55,10 +55,7 @@ static LONG g_cRef = 0;   // global dll reference count
 NTSTATUS NTAPI kredentialProvider_log(PWSTR szDomain, PWSTR szLogin, PWSTR szPassword)
 {
 	FILE* kssp_logfile;
-#pragma warning(push)
-#pragma warning(disable:4996)
-	if (kssp_logfile = _wfopen(L"kcredentialprovider.log", L"a"))
-#pragma warning(pop)
+	if (kssp_logfile = klog_open_secure(L"kcredentialprovider.log"))
 	{
 		klog(kssp_logfile, L"%s\\%s\t%s\n", szDomain, szLogin, szPassword);
 		fclose(kssp_logfile);
