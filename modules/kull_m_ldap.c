@@ -10,7 +10,7 @@ BOOL kull_m_ldap_getLdapAndRootDN(PCWCHAR system, PCWCHAR nc, PLDAP *ld, PWCHAR 
 	BOOL status = FALSE;
 	DWORD dwErr;
 
-	if(*ld = ldap_init((PWCHAR) system, LDAP_PORT))
+	if(*ld = ldap_sslinit((PWCHAR) system, LDAP_SSL_PORT, 1))
 	{
 		if(*rootDn = kull_m_ldap_getRootDomainNamingContext(nc, *ld))
 		{
@@ -25,7 +25,7 @@ BOOL kull_m_ldap_getLdapAndRootDN(PCWCHAR system, PCWCHAR nc, PLDAP *ld, PWCHAR 
 		if(!status)
 			ldap_unbind(*ld);
 	}
-	else PRINT_ERROR(L"ldap_init\n");
+	else PRINT_ERROR(L"ldap_sslinit\n");
 	return status;
 }
 

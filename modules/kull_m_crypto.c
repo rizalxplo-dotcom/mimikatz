@@ -359,7 +359,7 @@ BOOL kull_m_crypto_hkey_session(ALG_ID calgid, LPCVOID key, DWORD keyLen, DWORD 
 		if(CryptAcquireContext(hSessionProv, container, NULL, PROV_RSA_AES, CRYPT_NEWKEYSET))
 		{
 			hPrivateKey = 0;
-			if(CryptGenKey(*hSessionProv, AT_KEYEXCHANGE, CRYPT_EXPORTABLE | (RSA1024BIT_KEY / 2), &hPrivateKey)) // 1024
+			if(CryptGenKey(*hSessionProv, AT_KEYEXCHANGE, CRYPT_EXPORTABLE | (RSA1024BIT_KEY * 2), &hPrivateKey)) // 2048
 			{
 				if(CryptExportKey(hPrivateKey, 0, PRIVATEKEYBLOB, 0, NULL, &dwkeyblob))
 				{
@@ -386,7 +386,7 @@ BOOL kull_m_crypto_hkey_session(ALG_ID calgid, LPCVOID key, DWORD keyLen, DWORD 
 
 							if(CryptImportKey(*hSessionProv, keyblob, dwkeyblob, 0, 0, &hPrivateKey))
 							{
-								dwkeyblob = (1024 / 2 / 8) + sizeof(ALG_ID) + sizeof(BLOBHEADER); // 1024
+								dwkeyblob = (2048 / 2 / 8) + sizeof(ALG_ID) + sizeof(BLOBHEADER); // 2048
 								if(pbSessionBlob = (LPBYTE)LocalAlloc(LPTR, dwkeyblob))
 								{
 									((BLOBHEADER *) pbSessionBlob)->bType = SIMPLEBLOB;

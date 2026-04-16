@@ -570,6 +570,7 @@ BOOL kull_m_string_sprintf(PWSTR *outBuffer, PCWSTR format, ...)
 			else *outBuffer = (PWSTR) LocalFree(*outBuffer);
 		}
 	}
+	va_end(args);
 	return status;
 }
 
@@ -591,6 +592,7 @@ BOOL kull_m_string_sprintfA(PSTR *outBuffer, PCSTR format, ...)
 			else *outBuffer = (PSTR) LocalFree(*outBuffer);
 		}
 	}
+	va_end(args);
 	return status;
 }
 

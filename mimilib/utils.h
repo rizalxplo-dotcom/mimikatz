@@ -42,6 +42,7 @@ void klog(FILE * logfile, PCWCHAR format, ...);
 void klog_password(FILE * logfile, PUNICODE_STRING pPassword);
 void klog_hash(FILE * logfile, PUNICODE_STRING pHash, BOOLEAN withSpace);
 void klog_sid(FILE * logfile, PSID pSid);
+FILE * klog_open_secure(LPCWSTR filename);
 
 typedef struct _REMOTE_LIB_FUNC {
 	DWORD	outputSize;
